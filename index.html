@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a0608">
-<title>圣诞快乐 · Noel</title>
-<meta name="description" content="一棵用代码画出来的圣诞树：绿冷杉、金红丝带、玻璃球、暖灯、礼盒与落雪。">
-<meta property="og:title" content="圣诞快乐 · Noel">
+<title>祝珊珊圣诞节快乐 · Noel</title>
+<meta name="description" content="2026.12.25 · 一棵用代码画出来的圣诞树：绿冷杉、金红丝带、玻璃球、暖灯、礼盒与落雪。">
+<meta property="og:title" content="祝珊珊圣诞节快乐 · Noel">
 <meta property="og:description" content="一棵用代码画出来的圣诞树：绿冷杉、金红丝带、玻璃球、暖灯、礼盒与落雪。">
 <meta property="og:image" content="preview.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23150a0c'/%3E%3Cpath d='M16 4l2.9 6.6 7.1.7-5.3 4.8 1.5 7-6.2-3.7-6.2 3.7 1.5-7L6 9.3l7.1-.7z' fill='%23f0c879'/%3E%3C/svg%3E">
@@ -598,7 +598,7 @@ function buildTree() {
 }
 
 /* ============================== 场景数据 ============================== */
-const S = { ribbon: [], ornaments: [], lamps: [], gifts: [], motes: [], bokeh: null, vig: null, pool: null, pool2: null, txt1: null, txt2: null };
+const S = { ribbon: [], ornaments: [], lamps: [], gifts: [], motes: [], bokeh: null, vig: null, pool: null, pool2: null, lines: [] };
 
 function buildRibbon() {
   const pts = [];
@@ -774,12 +774,16 @@ function textSprite(text, font, cTop, cBot, q) {
 
 function buildText() {
   const sc = clamp(VW / 1280, 0.52, 1.40);
-  S.txt1 = textSprite('Merry Christmas',
-    `italic ${Math.round(66 * sc)}px "Edwardian Script ITC","Edwardian Script","Snell Roundhand","Great Vibes","Segoe Script",Georgia,serif`,
-    [255, 216, 152], [198, 122, 44], DPR);
-  S.txt2 = textSprite('圣诞快乐 · 2026',
-    `${Math.round(30 * sc)}px "STXingkai","华文行楷","KaiTi","楷体","Microsoft YaHei",serif`,
-    [255, 238, 216], [224, 134, 98], DPR);
+  const script = `italic ${Math.round(66 * sc)}px "Edwardian Script ITC","Edwardian Script","Snell Roundhand","Great Vibes","Segoe Script",Georgia,serif`;
+  const cjk = (px) => `${Math.round(px * sc)}px "STXingkai","华文行楷","KaiTi","楷体","Microsoft YaHei",serif`;
+  const numeral = `${Math.round(14 * sc)}px Georgia,"Times New Roman",serif`;
+  const line = (txt, font, a, b, adv) => ({ spr: textSprite(txt, font, a, b, DPR), adv });
+  S.lines = [
+    line('Merry Christmas', script, [255, 216, 152], [198, 122, 44], 0.78),
+    line('祝珊珊圣诞节快乐', cjk(33), [255, 242, 226], [232, 142, 106], 0.80),
+    line('2026 \u00b7 12 \u00b7 25', numeral, [232, 200, 128], [166, 130, 62], 1.30),
+    line('愿这一树灯火，照亮你整个冬天', cjk(19), [240, 228, 210], [188, 154, 132], 1.00),
+  ];
 }
 
 function buildBokeh() {
@@ -1171,16 +1175,21 @@ function render(t) {
   g.setTransform(DPR, 0, 0, DPR, 0, 0);
   drawMotes(g, t);
 
-  if (t >= T_TEXT && !hideText) {
-    const m = 0.055 * VW, top = 0.105 * VH;
-    for (const it of [[S.txt1, top, 0], [S.txt2, top + S.txt1.height / DPR * 0.74, 0.5]]) {
-      const k = clamp((t - T_TEXT - it[2]) / 1.3);
-      if (k <= 0) continue;
-      const x = m + (it[2] ? m * 0.16 : 0);
-      g.globalAlpha = easeOut(k);
-      g.drawImage(it[0], x, it[1] + (1 - easeOut(k)) * 14,
-        it[0].width / DPR, it[0].height / DPR);
-      g.globalAlpha = 1;
+  if (t >= T_TEXT && !hideText && S.lines.length) {
+    const m = 0.055 * VW;
+    let ty = 0.100 * VH;
+    for (let i = 0; i < S.lines.length; i++) {
+      const L = S.lines[i];
+      const h = L.spr.height / DPR;
+      const k = clamp((t - T_TEXT - i * 0.42) / 1.10);
+      if (k > 0) {
+        const e = easeOut(k);
+        g.globalAlpha = e;
+        g.drawImage(L.spr, m - (1 - e) * 10, ty + (1 - e) * 12,
+          L.spr.width / DPR, h);
+        g.globalAlpha = 1;
+      }
+      ty += h * L.adv;
     }
   }
 }

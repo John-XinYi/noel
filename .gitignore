@@ -1,4 +1,6 @@
 ﻿# ============ 别让这些垃圾进仓库 ============
+push.bat
+run-local.bat
 __pycache__/
 *.pyc
 node_modules/
