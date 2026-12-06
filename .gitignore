@@ -1,0 +1,22 @@
+﻿# ============ 别让这些垃圾进仓库 ============
+__pycache__/
+*.pyc
+node_modules/
+*.log
+tmp/
+dist/
+
+# ============ 系统 / 编辑器自动生成的 ============
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# ============ 机密：永远不要提交 ============
+.env
+.env.local
+.env.*.local
+*.key
+*.pem
+secrets.json
